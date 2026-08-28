@@ -25,7 +25,7 @@
                 
                 <div class="input-group">
                     <label>I am a...</label>
-                    <div class="role-selector">
+                    <div class="role-selector" style="grid-template-columns: 1fr 1fr 1fr;">
                         <label class="role-option">
                             <input type="radio" name="role" value="student" checked>
                             <span class="role-card">
@@ -38,6 +38,13 @@
                             <span class="role-card">
                                 <h3 style="margin-bottom: var(--space-xs);">Recruiter</h3>
                                 <p style="margin: 0; font-size: 0.8rem;">Find the best talent</p>
+                            </span>
+                        </label>
+                        <label class="role-option">
+                            <input type="radio" name="role" value="academician">
+                            <span class="role-card">
+                                <h3 style="margin-bottom: var(--space-xs);">Academician</h3>
+                                <p style="margin: 0; font-size: 0.8rem;">Analyze skill gaps</p>
                             </span>
                         </label>
                     </div>

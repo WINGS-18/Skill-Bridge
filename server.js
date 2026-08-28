@@ -5,6 +5,7 @@ const { computeMatch } = require('./matching');
 const questions = require('./questions');
 const roadmaps = require('./roadmaps');
 const roles = require('./roles');
+const curriculum = require('./curriculum');
 
 const app = express();
 app.use(express.json());
@@ -28,6 +29,14 @@ app.post('/api/login', (req, res) => {
     if (!user) {
       user = { id: store.generateId('r'), name };
       store.data.recruiters.push(user);
+      store.save();
+    }
+  } else if (role === 'academician') {
+    if (!store.data.academicians) store.data.academicians = [];
+    user = store.data.academicians.find(a => a.name.toLowerCase() === name.toLowerCase());
+    if (!user) {
+      user = { id: store.generateId('a'), name };
+      store.data.academicians.push(user);
       store.save();
     }
   } else {
@@ -469,12 +478,78 @@ app.get('/api/students/:id/profile', (req, res) => {
 
 app.put('/api/applications/:id/status', (req, res) => {
   const { status } = req.body;
-  const app = store.data.applications.find(a => a.id === req.params.id);
-  if (!app) return res.status(404).json({ error: 'Not found' });
-  
-  app.status = status;
+  const appToUpdate = store.data.applications.find(a => a.id === req.params.id);
+  if (!appToUpdate) return res.status(404).json({ error: 'Not found' });
+  appToUpdate.status = status;
   store.save();
-  res.json(app);
+  res.json(appToUpdate);
+});
+
+// === Academia Dashboard ===
+app.post('/api/academia/gap-analysis', (req, res) => {
+  const { taughtSkills } = req.body;
+  if (!taughtSkills || !Array.isArray(taughtSkills)) {
+    return res.status(400).json({ error: 'taughtSkills array is required' });
+  }
+  
+  const curriculumSkills = taughtSkills.map(s => s.toLowerCase());
+
+  // Aggregate industry demand
+  const skillDemand = {};
+  let totalInternshipsWithSkills = 0;
+  
+  store.data.internships.forEach(int => {
+    if (int.requiredSkills && Object.keys(int.requiredSkills).length > 0) {
+      totalInternshipsWithSkills++;
+      Object.keys(int.requiredSkills).forEach(skill => {
+        const sLower = skill.toLowerCase();
+        if (!skillDemand[sLower]) skillDemand[sLower] = { name: skill, count: 0 };
+        skillDemand[sLower].count++;
+      });
+    }
+  });
+
+  // Calculate gaps
+  const industrySkills = Object.values(skillDemand).sort((a, b) => b.count - a.count);
+  let alignedCount = 0;
+  
+  const results = industrySkills.map((indSkill, index) => {
+    const isAligned = curriculumSkills.some(cs => indSkill.name.toLowerCase().includes(cs) || cs.includes(indSkill.name.toLowerCase()));
+    if (isAligned) alignedCount++;
+    
+    // Determine demand level based on percent of internships asking for it
+    const demandPercent = (indSkill.count / (totalInternshipsWithSkills || 1)) * 100;
+    let demandLevel = 'Emerging';
+    if (demandPercent > 30) demandLevel = 'High';
+    else if (demandPercent > 10) demandLevel = 'Medium';
+    
+    // Recommendations
+    let recommendation = '';
+    if (!isAligned) {
+      if (demandLevel === 'High') recommendation = `Consider introducing practical ${indSkill.name} training through lab sessions or workshops.`;
+      else if (demandLevel === 'Medium') recommendation = `Consider an introductory ${indSkill.name} module or industry-led seminar.`;
+      else recommendation = `Consider adding basic ${indSkill.name} concepts through a short practical module.`;
+    }
+
+    return {
+      skill: indSkill.name,
+      demandCount: indSkill.count,
+      demandLevel,
+      status: isAligned ? 'Aligned' : 'Skill Gap',
+      recommendation
+    };
+  });
+
+  const alignmentPercentage = industrySkills.length > 0 ? Math.round((alignedCount / industrySkills.length) * 100) : 0;
+
+  res.json({
+    alignmentPercentage,
+    totalIndustrySkills: industrySkills.length,
+    skillsCovered: alignedCount,
+    skillGaps: industrySkills.length - alignedCount,
+    results,
+    curriculumSkills: taughtSkills
+  });
 });
 
 // === Dream Roles ===

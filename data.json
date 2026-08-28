@@ -69,9 +69,10 @@
       "name": "Login",
       "skills": {
         "C++": 100,
-        "Python": 80
+        "Python": 80,
+        "C": 67
       },
-      "dreamRole": "AI/ML Engineer"
+      "dreamRole": "Data Analyst"
     },
     {
       "id": "s_3yfh8fwti",
@@ -283,6 +284,16 @@
           "marks": 1
         }
       ]
+    }
+  ],
+  "academicians": [
+    {
+      "id": "a_65hpxkria",
+      "name": "ff"
+    },
+    {
+      "id": "a_n5m9d33aa",
+      "name": "dd"
     }
   ]
 }

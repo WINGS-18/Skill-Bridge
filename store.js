@@ -4,7 +4,7 @@ const path = require('path');
 const dataFile = path.join(__dirname, 'data.json');
 
 // Load data synchronously on start
-let data = { skills: [], students: [], recruiters: [], internships: [], applications: [] };
+let data = { skills: [], students: [], recruiters: [], academicians: [], internships: [], applications: [] };
 
 try {
   if (fs.existsSync(dataFile)) {

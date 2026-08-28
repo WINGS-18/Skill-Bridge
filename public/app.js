@@ -43,7 +43,10 @@ document.getElementById('login-form')?.addEventListener('submit', async (e) => {
     try {
         const user = await apiCall('/api/login', 'POST', { name, role });
         localStorage.setItem('user', JSON.stringify(user));
-        window.location.href = role === 'student' ? 'student.html' : 'recruiter.html';
+        
+        if (role === 'student') window.location.href = 'student.html';
+        else if (role === 'academician') window.location.href = 'academician.html';
+        else window.location.href = 'recruiter.html';
     } catch (err) {
         alert('Login failed');
     }
@@ -1005,6 +1008,126 @@ async function saveCompanyAssessment() {
     await apiCall(`/api/internships/${internshipId}/assessment`, 'POST', { title, description, questions: currentCompanyQuestions });
     alert('Company Assessment Published!');
     closeModals();
+}
+
+// === Academia Dashboard ===
+let academiaSelectedSkills = new Set();
+
+async function loadAcademiaDashboard() {
+    try {
+        const skills = await apiCall('/api/skills');
+        const listContainer = document.getElementById('academia-skills-list');
+        
+        listContainer.innerHTML = skills.map(skill => `
+            <label class="skill-checkbox-label" style="display:flex; align-items:center; gap:0.5rem; cursor:pointer; font-size:0.9rem;">
+                <input type="checkbox" value="${skill}" onchange="toggleAcademiaSkill(this)">
+                <span>${skill}</span>
+            </label>
+        `).join('');
+    } catch (e) {
+        console.error('Failed to load skills', e);
+    }
+}
+
+function filterAcademiaSkills() {
+    const q = document.getElementById('academia-skill-search').value.toLowerCase();
+    const labels = document.querySelectorAll('#academia-skills-list .skill-checkbox-label');
+    labels.forEach(label => {
+        const text = label.querySelector('span').innerText.toLowerCase();
+        if (text.includes(q)) label.style.display = 'flex';
+        else label.style.display = 'none';
+    });
+}
+
+function toggleAcademiaSkill(checkbox) {
+    if (checkbox.checked) academiaSelectedSkills.add(checkbox.value);
+    else academiaSelectedSkills.delete(checkbox.value);
+    
+    renderAcademiaSelectedSkills();
+}
+
+function renderAcademiaSelectedSkills() {
+    const container = document.getElementById('selected-skills-container');
+    if (academiaSelectedSkills.size === 0) {
+        container.innerHTML = '<span class="text-muted" style="font-size: 0.85rem;">No skills selected yet.</span>';
+        return;
+    }
+    
+    container.innerHTML = Array.from(academiaSelectedSkills).map(skill => `
+        <span class="tag" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 0.3rem 0.8rem; display:inline-block; margin-right:0.3rem; margin-bottom:0.3rem;">
+            ${skill} 
+            <span style="cursor:pointer; opacity:0.6; margin-left:0.3rem;" onclick="removeAcademiaSkill('${skill}')">✕</span>
+        </span>
+    `).join('');
+}
+
+function removeAcademiaSkill(skill) {
+    academiaSelectedSkills.delete(skill);
+    const checkboxes = document.querySelectorAll('#academia-skills-list input[type="checkbox"]');
+    checkboxes.forEach(cb => {
+        if (cb.value === skill) cb.checked = false;
+    });
+    renderAcademiaSelectedSkills();
+}
+
+async function analyzeSkillGap() {
+    if (academiaSelectedSkills.size === 0) {
+        alert('Please select at least one skill to analyze.');
+        return;
+    }
+    
+    const taughtSkills = Array.from(academiaSelectedSkills);
+    
+    try {
+        const data = await apiCall('/api/academia/gap-analysis', 'POST', { taughtSkills });
+        
+        // Update Summary Cards
+        document.getElementById('stat-alignment').innerText = `${data.alignmentPercentage}%`;
+        document.getElementById('stat-industry-total').innerText = data.totalIndustrySkills;
+        document.getElementById('stat-covered').innerText = data.skillsCovered;
+        document.getElementById('stat-gaps').innerText = data.skillGaps;
+        
+        // Populate Skill Comparison Table
+        const tbody = document.getElementById('skill-comparison-tbody');
+        tbody.innerHTML = data.results.map(r => {
+            const statusBadge = r.status === 'Aligned' 
+                ? '<span class="badge badge-success">✓ Aligned</span>'
+                : '<span class="badge badge-danger">⚠ Skill Gap</span>';
+            
+            return `
+                <tr>
+                    <td style="font-weight: 600;">${r.skill}</td>
+                    <td>${r.demandCount} internships <span style="font-size:0.8rem; color:var(--text-muted);">(${r.demandLevel})</span></td>
+                    <td>${statusBadge}</td>
+                </tr>
+            `;
+        }).join('');
+        
+        // Populate Recommendations
+        const recContainer = document.getElementById('recommendations-container');
+        const gaps = data.results.filter(r => r.status === 'Skill Gap');
+        
+        if (gaps.length === 0) {
+            recContainer.innerHTML = `<div style="padding: var(--space-md); text-align: center; color: var(--text-muted);">No skill gaps found! Curriculum is perfectly aligned.</div>`;
+        } else {
+            recContainer.innerHTML = gaps.map(g => `
+                <div style="background: rgba(255, 68, 68, 0.05); border: 1px solid rgba(255, 68, 68, 0.2); padding: var(--space-md); border-radius: var(--radius-md);">
+                    <div style="display:flex; justify-content:space-between; margin-bottom: var(--space-xs);">
+                        <strong style="color: var(--danger);">${g.skill}</strong>
+                        <span class="badge badge-warning" style="font-size:0.75rem;">${g.demandLevel} Demand</span>
+                    </div>
+                    <p style="margin:0; font-size: 0.9rem; color: var(--text-light); line-height:1.4;">
+                        ${g.recommendation}
+                    </p>
+                </div>
+            `).join('');
+        }
+        
+        document.getElementById('analysis-results').style.display = 'block';
+    } catch (e) {
+        alert("Failed to analyze skill gap.");
+        console.error(e);
+    }
 }
 
 // === MATERIALS BUILDER ===
