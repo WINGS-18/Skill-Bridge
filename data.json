@@ -72,7 +72,7 @@
         "Python": 80,
         "C": 67
       },
-      "dreamRole": "Data Analyst"
+      "dreamRole": "Frontend Developer"
     },
     {
       "id": "s_3yfh8fwti",
@@ -294,6 +294,10 @@
     {
       "id": "a_n5m9d33aa",
       "name": "dd"
+    },
+    {
+      "id": "a_hl0eiusdh",
+      "name": "gh"
     }
   ]
 }

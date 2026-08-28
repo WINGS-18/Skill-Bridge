@@ -215,7 +215,7 @@ async function loadStudentDashboard() {
                     </div>
                     <div class="card-body">
                         ${eligibilityBadge}
-                        <p style="font-size: 0.9rem; margin-bottom: var(--space-md); color:var(--text-muted);">${int.description}</p>
+                        <p class="line-clamp-3" style="font-size: 0.9rem; margin-bottom: var(--space-md); color:var(--text-muted);">${int.description}</p>
                         <div style="margin-bottom:var(--space-md);">
                             <h4 style="font-size:0.85rem; text-transform:uppercase; color:var(--text-muted); margin-bottom:var(--space-sm);">Your Skill Match</h4>
                             ${skillGapHtml}
@@ -848,10 +848,10 @@ async function loadRecruiterInternships() {
                     </div>
                     
                     <div style="display:flex; flex-wrap:wrap; gap:var(--space-md);">
-                        <button class="btn-primary" style="padding:0.6rem 1.2rem;" onclick="openCompanyAssessmentBuilder('${int.id}')">Manage Assessment</button>
-                        <button class="btn-secondary" style="padding:0.6rem 1.2rem;" onclick="openMaterialsBuilder('${int.id}')">Manage Materials</button>
-                        <button class="btn-secondary" style="padding:0.6rem 1.2rem;" onclick="editInternship('${int.id}')">Edit Internship</button>
-                        <button class="btn-danger" style="padding:0.6rem 1.2rem;" onclick="deleteInternship('${int.id}')">Delete Internship</button>
+                        <button class="btn-primary" onclick="openCompanyAssessmentBuilder('${int.id}')">Manage Assessment</button>
+                        <button class="btn-secondary" onclick="openMaterialsBuilder('${int.id}')">Manage Materials</button>
+                        <button class="btn-secondary" onclick="editInternship('${int.id}')">Edit Internship</button>
+                        <button class="btn-danger" onclick="deleteInternship('${int.id}')">Delete Internship</button>
                     </div>
                 </div>
 
