@@ -857,3 +857,114 @@ async function viewProfile(studentId) {
     
     showSection('profile-section');
 }
+
+// === DREAM ROLE ===
+async function loadDreamRoleSection() {
+    const roles = await apiCall('/api/dream-roles');
+    const select = document.getElementById('dream-role-select');
+    
+    select.innerHTML = '<option value="">-- Choose a Role --</option>';
+    roles.forEach(role => {
+        select.innerHTML += `<option value="${role}">${role}</option>`;
+    });
+
+    const data = await apiCall(`/api/students/${currentUser.id}/dream-role`);
+    if (data.role) {
+        select.value = data.role;
+        document.getElementById('readiness-card').style.display = 'block';
+        document.getElementById('skills-comparison-card').style.display = 'block';
+        document.getElementById('roadmap-card').style.display = 'block';
+        
+        document.getElementById('readiness-score').innerText = `${data.readiness}%`;
+        
+        let skillsHtml = '';
+        let roadmapHtml = '';
+        let gapsHtml = '';
+        
+        let stepCount = 1;
+        
+        data.roadmap.forEach(stepData => {
+            roadmapHtml += `
+                <div style="margin-bottom:var(--space-md);">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:var(--space-xs);">
+                        <span style="font-weight:bold; font-size:0.9rem;">${stepCount}. ${stepData.step}</span>
+                        <span style="font-weight:bold; color:var(--text-muted);">${stepData.progress}%</span>
+                    </div>
+                    <div class="progress-bar-container" style="background: rgba(255,255,255,0.1); height:8px;">
+                        <div class="progress-bar" style="width:${stepData.progress}%; background: ${stepData.progress === 100 ? 'var(--success)' : 'var(--primary)'}; border-radius:4px; height:100%;"></div>
+                    </div>
+                </div>
+            `;
+            stepCount++;
+            
+            stepData.skills.forEach(skillInfo => {
+                let icon = '❌';
+                let color = 'var(--danger)';
+                if (skillInfo.status === 'strong') {
+                    icon = '✓';
+                    color = 'var(--success)';
+                } else if (skillInfo.status === 'improve') {
+                    icon = '⚠';
+                    color = 'var(--warning)';
+                }
+                
+                skillsHtml += `
+                    <div style="display:flex; justify-content:space-between; padding:var(--space-sm); border-bottom: 1px solid var(--panel-border);">
+                        <span>${skillInfo.skill}</span>
+                        <span style="display:flex; gap:var(--space-md); font-weight:bold;">
+                            <span style="color:${color}">${skillInfo.currentScore}%</span>
+                            <span>${icon}</span>
+                        </span>
+                    </div>
+                `;
+                
+                if (skillInfo.status !== 'strong') {
+                    gapsHtml += `
+                        <div style="padding:var(--space-md); border:1px solid var(--panel-border); border-radius:var(--radius-md); background:rgba(0,0,0,0.05);">
+                            <h4 style="margin:0; margin-bottom:var(--space-sm);">${skillInfo.skill}</h4>
+                            <div style="display:flex; gap:var(--space-lg); margin-bottom:var(--space-sm); font-size:0.9rem;">
+                                <div><span class="text-muted">Current:</span> <span style="font-weight:bold; color:var(--danger);">${skillInfo.currentScore}%</span></div>
+                                <div><span class="text-muted">Target:</span> <span style="font-weight:bold; color:var(--success);">${skillInfo.requiredScore}%</span></div>
+                            </div>
+                            <div style="font-size:0.8rem; padding:var(--space-sm); background:var(--panel-bg); border-radius:var(--radius-sm);">
+                                <ul style="margin:0; padding-left:1rem; color:var(--text-muted);">
+                                    <li>Review ${skillInfo.skill} fundamentals</li>
+                                    <li>Practice targeted concepts</li>
+                                    <li>Retake the assessment</li>
+                                </ul>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+        });
+        
+        document.getElementById('dream-role-skills-list').innerHTML = skillsHtml || '<p class="text-muted">No skills mapped.</p>';
+        document.getElementById('dream-role-roadmap-container').innerHTML = roadmapHtml || '<p class="text-muted">No roadmap available.</p>';
+        
+        if (gapsHtml) {
+            document.getElementById('dream-role-gaps-container').innerHTML = gapsHtml;
+            document.getElementById('skills-to-improve-card').style.display = 'block';
+        } else {
+            document.getElementById('skills-to-improve-card').style.display = 'none';
+        }
+    } else {
+        document.getElementById('readiness-card').style.display = 'none';
+        document.getElementById('skills-comparison-card').style.display = 'none';
+        document.getElementById('roadmap-card').style.display = 'none';
+        document.getElementById('skills-to-improve-card').style.display = 'none';
+    }
+}
+
+async function saveDreamRole() {
+    const select = document.getElementById('dream-role-select');
+    const role = select.value;
+    if (!role) {
+        alert("Please select a role.");
+        return;
+    }
+    
+    await apiCall(`/api/students/${currentUser.id}/dream-role`, 'POST', { role });
+    alert("Dream Role saved successfully!");
+    loadDreamRoleSection();
+}

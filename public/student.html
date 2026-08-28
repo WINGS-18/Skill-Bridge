@@ -24,6 +24,9 @@
                 <a class="nav-link" onclick="showSection('applications-section', event)">
                     My Applications
                 </a>
+                <a class="nav-link" onclick="showSection('dream-role-section', event); loadDreamRoleSection();">
+                    Dream Role
+                </a>
             </nav>
             <div class="user-profile-widget">
                 <span id="user-greeting" class="font-bold">Hello, Student</span>
@@ -104,6 +107,80 @@
                             <!-- Populated by JS -->
                         </tbody>
                     </table>
+                </div>
+            </div>
+
+            <!-- Dream Role Section -->
+            <div id="dream-role-section" class="section">
+                <header style="margin-bottom: var(--space-xl);">
+                    <h2>🎯 My Dream Role</h2>
+                    <p>Select your career goal and let us build your personalized roadmap.</p>
+                </header>
+                
+                <div style="display: grid; grid-template-columns: 1fr 2.5fr; gap: var(--space-xl);">
+                    
+                    <!-- Left Column: Role Selection & Readiness -->
+                    <div style="display: flex; flex-direction: column; gap: var(--space-lg);">
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Career Goal</h3>
+                            </div>
+                            <div class="card-body">
+                                <label style="display:block; margin-bottom:var(--space-sm); font-size:0.9rem; font-weight:bold;">Select Role</label>
+                                <select id="dream-role-select" class="form-input" style="margin-bottom: var(--space-md);">
+                                    <option value="">-- Choose a Role --</option>
+                                </select>
+                                <button class="btn-primary btn-full" onclick="saveDreamRole()">Save Goal</button>
+                            </div>
+                        </div>
+
+                        <div id="readiness-card" class="card" style="display:none; text-align:center;">
+                            <div class="card-body" style="padding: var(--space-xl);">
+                                <h4 style="margin:0; color:var(--text-muted); font-size:0.9rem; text-transform:uppercase;">Career Readiness</h4>
+                                <div id="readiness-score" style="font-size:3rem; font-weight:bold; color:var(--primary); margin:var(--space-sm) 0;">0%</div>
+                                <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">Based on your assessed skills</p>
+                            </div>
+                        </div>
+
+                        <div id="skills-comparison-card" class="card" style="display:none;">
+                            <div class="card-header">
+                                <h3>Your Skills</h3>
+                            </div>
+                            <div class="card-body">
+                                <div id="dream-role-skills-list" style="display: flex; flex-direction: column; gap: var(--space-md);">
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Right Column: Roadmap & Gaps -->
+                    <div style="display: flex; flex-direction: column; gap: var(--space-lg);">
+                        
+                        <div class="card" id="roadmap-card" style="display:none;">
+                            <div class="card-header">
+                                <h3>🚀 Your Roadmap</h3>
+                            </div>
+                            <div class="card-body" id="dream-role-roadmap-container" style="display:flex; flex-direction:column; gap:var(--space-lg);">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+
+                        <div class="card" id="skills-to-improve-card" style="display:none;">
+                            <div class="card-header">
+                                <h3>Skills to Improve</h3>
+                            </div>
+                            <div class="card-body" id="dream-role-gaps-container" style="display:flex; flex-direction:column; gap:var(--space-md);">
+                                <!-- Populated by JS -->
+                            </div>
+                            <div class="card-footer">
+                                <button class="btn-secondary btn-full" onclick="showAddSkillModal()">Retake Skill Assessment</button>
+                            </div>
+                        </div>
+
+                    </div>
+
                 </div>
             </div>
         </main>

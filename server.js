@@ -4,6 +4,7 @@ const store = require('./store');
 const { computeMatch } = require('./matching');
 const questions = require('./questions');
 const roadmaps = require('./roadmaps');
+const roles = require('./roles');
 
 const app = express();
 app.use(express.json());
@@ -380,6 +381,84 @@ app.put('/api/applications/:id/status', (req, res) => {
   app.status = status;
   store.save();
   res.json(app);
+});
+
+// === Dream Roles ===
+app.get('/api/dream-roles', (req, res) => {
+  res.json(Object.keys(roles));
+});
+
+app.post('/api/students/:id/dream-role', (req, res) => {
+  const { role } = req.body;
+  const student = store.data.students.find(s => s.id === req.params.id);
+  if (!student) return res.status(404).json({ error: 'Not found' });
+  
+  if (!roles[role]) return res.status(400).json({ error: 'Invalid role' });
+  
+  student.dreamRole = role;
+  store.save();
+  res.json({ success: true, dreamRole: role });
+});
+
+app.get('/api/students/:id/dream-role', (req, res) => {
+  const student = store.data.students.find(s => s.id === req.params.id);
+  if (!student) return res.status(404).json({ error: 'Not found' });
+  
+  const roleName = student.dreamRole;
+  if (!roleName || !roles[roleName]) {
+      return res.json({ role: null });
+  }
+  
+  const roleSteps = roles[roleName];
+  const studentSkills = student.skills || {};
+  
+  let totalRequiredSkills = 0;
+  let totalScoreEarned = 0;
+  
+  const roadmap = Object.entries(roleSteps).map(([stepName, stepSkills]) => {
+      const skillsInStep = Object.keys(stepSkills);
+      if (skillsInStep.length === 0) return { step: stepName, progress: 0, skills: [] };
+      
+      let stepRequired = 0;
+      let stepEarned = 0;
+      
+      const skillsList = skillsInStep.map(skill => {
+          const requiredScore = stepSkills[skill];
+          const currentScore = studentSkills[skill] || 0;
+          
+          let skillEarned = Math.min(currentScore, requiredScore);
+          stepEarned += skillEarned;
+          stepRequired += requiredScore;
+          
+          totalScoreEarned += skillEarned;
+          totalRequiredSkills += requiredScore;
+          
+          let status = 'missing';
+          if (currentScore >= requiredScore) status = 'strong';
+          else if (currentScore > 0) status = 'improve';
+          
+          return {
+              skill,
+              currentScore,
+              requiredScore,
+              status
+          };
+      });
+      
+      return {
+          step: stepName,
+          progress: stepRequired > 0 ? Math.round((stepEarned / stepRequired) * 100) : 0,
+          skills: skillsList
+      };
+  });
+  
+  const careerReadiness = totalRequiredSkills > 0 ? Math.round((totalScoreEarned / totalRequiredSkills) * 100) : 0;
+  
+  res.json({
+      role: roleName,
+      readiness: careerReadiness,
+      roadmap
+  });
 });
 
 const PORT = process.env.PORT || 3000;
