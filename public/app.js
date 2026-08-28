@@ -156,9 +156,44 @@ async function loadStudentDashboard() {
             // Action button logic
             let actionBtn = '';
             if (int.isEligible) {
-                actionBtn = `<button class="btn-primary btn-full" onclick="applyForInternship('${int.id}')">Apply Now</button>`;
+                if (int.hasCompanyAssessment) {
+                    actionBtn = `<button class="btn-primary btn-full" onclick="startCompanyAssessment('${int.id}', null)">Apply & Take Assessment</button>`;
+                } else {
+                    actionBtn = `<button class="btn-primary btn-full" onclick="applyForInternship('${int.id}')">Apply Now</button>`;
+                }
             } else {
                 actionBtn = `<button class="btn-secondary btn-full" onclick="generateRoadmap('${int.id}')">View Learning Roadmap</button>`;
+            }
+
+            let materialsHtml = '';
+            if (int.materials && int.materials.length > 0) {
+                materialsHtml = `
+                    <div style="margin-bottom:var(--space-md); padding:var(--space-md); background:rgba(0,0,0,0.1); border-radius:var(--radius-md);">
+                        <h4 style="font-size:0.85rem; text-transform:uppercase; color:var(--text-light); margin-bottom:var(--space-sm);">📚 Preparation Materials</h4>
+                        ${int.materials.map(m => `
+                            <div style="margin-bottom:var(--space-sm);">
+                                <strong style="display:block; font-size:0.9rem;">${m.title}</strong>
+                                <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">${m.description}</p>
+                                <a href="${m.url}" target="_blank" style="font-size:0.8rem; color:var(--primary); text-decoration:none;">Open Resource ↗</a>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            let assessmentHtml = '';
+            if (int.hasCompanyAssessment && int.assessmentDetails) {
+                assessmentHtml = `
+                    <div style="margin-bottom:var(--space-md); padding:var(--space-md); background:rgba(0,0,0,0.1); border-radius:var(--radius-md);">
+                        <h4 style="font-size:0.85rem; text-transform:uppercase; color:var(--text-light); margin-bottom:var(--space-sm);">📝 Company Assessment</h4>
+                        <p style="font-size:0.9rem; margin-bottom:var(--space-sm); color:var(--text-muted);">
+                            ${int.assessmentDetails.numQuestions} Questions &bull; ${int.assessmentDetails.totalMarks} Marks
+                        </p>
+                        <p style="font-size:0.85rem; color:var(--warning); margin:0;">
+                            You must complete this assessment when applying.
+                        </p>
+                    </div>
+                `;
             }
 
             intContainer.innerHTML += `
@@ -182,6 +217,8 @@ async function loadStudentDashboard() {
                             <h4 style="font-size:0.85rem; text-transform:uppercase; color:var(--text-muted); margin-bottom:var(--space-sm);">Your Skill Match</h4>
                             ${skillGapHtml}
                         </div>
+                        ${materialsHtml}
+                        ${assessmentHtml}
                     </div>
                     <div class="card-footer">
                         ${actionBtn}
@@ -396,17 +433,19 @@ async function startCompanyAssessment(internshipId, applicationId) {
         const container = document.getElementById('quiz-questions');
         container.innerHTML = `<p style="font-size:0.9rem; margin-bottom:1rem; color:var(--text-muted);">${assessment.description || ''}</p>`;
         
+        const totalQ = assessment.questions.length;
         assessment.questions.forEach((q, i) => {
             let optionsHtml = q.options.map((opt, optIndex) => `
-                <label class="option-label">
+                <label class="option-label" style="display:flex; align-items:center; gap:0.5rem; padding:0.5rem; border:1px solid var(--panel-border); border-radius:var(--radius-sm); margin-bottom:0.5rem; cursor:pointer;">
                     <input type="radio" name="q_${q.id}" value="${optIndex}" required>
-                    ${opt}
+                    <span>${opt}</span>
                 </label>
             `).join('');
 
             container.innerHTML += `
-                <div class="question-block">
-                    <div class="question-text">${i+1}. ${q.text}</div>
+                <div class="question-block" style="background:rgba(0,0,0,0.2); padding:1.5rem; border-radius:var(--radius-md); margin-bottom:1rem;">
+                    <div style="font-size:0.8rem; color:var(--text-muted); text-transform:uppercase; margin-bottom:0.5rem; letter-spacing:0.5px;">Question ${i+1} of ${totalQ}</div>
+                    <div class="question-text" style="font-size:1.1rem; margin-bottom:1rem;">${q.text}</div>
                     ${optionsHtml}
                 </div>
             `;
@@ -414,7 +453,8 @@ async function startCompanyAssessment(internshipId, applicationId) {
         
         const form = document.getElementById('quiz-form');
         form.dataset.assessmentType = 'company';
-        form.dataset.applicationId = applicationId;
+        form.dataset.applicationId = applicationId || '';
+        form.dataset.internshipId = internshipId;
         
     } catch (e) {
         alert("Could not load company assessment");
@@ -466,8 +506,16 @@ document.getElementById('quiz-form')?.addEventListener('submit', async (e) => {
             alert(msg.trim());
         } else if (type === 'company') {
             const applicationId = e.target.dataset.applicationId;
-            const result = await apiCall(`/api/applications/${applicationId}/assessment/submit`, 'POST', { answers });
-            alert(`Company Assessment completed! Score: ${result.score}%`);
+            const internshipId = e.target.dataset.internshipId;
+            if (applicationId) {
+                const result = await apiCall(`/api/applications/${applicationId}/assessment/submit`, 'POST', { answers });
+                alert(`Company Assessment completed! Score: ${result.score}%`);
+            } else {
+                const result = await apiCall('/api/applications', 'POST', { studentId: currentUser.id, internshipId, companyAnswers: answers });
+                alert(`Application submitted successfully!\nCompany Assessment Score: ${result.companyAssessmentScore}%\nSkill Match: ${result.matchPercent}%`);
+                loadStudentApplications();
+                showSection('applications-section');
+            }
         } else {
             const result = await apiCall(`/api/students/${currentUser.id}/assessments/${encodeURIComponent(currentQuizSkill)}`, 'POST', { answers });
             alert(`Assessment completed! Your score: ${result.score}%`);
@@ -541,6 +589,8 @@ async function loadStudentApplications() {
 // ==========================================
 
 let currentRequirements = {};
+let inlineCompanyQuestions = [];
+let inlineMaterials = [];
 
 async function loadSkillOptionsForCreate() {
     if (allSkills.length === 0) await loadSkillsList();
@@ -575,7 +625,7 @@ function renderActiveRequirements() {
         return;
     }
 
-    container.innerHTML = Object.entries(currentRequirements).map(([skill, req]) => `
+        container.innerHTML = Object.entries(currentRequirements).map(([skill, req]) => `
         <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.05); padding:var(--space-sm) var(--space-md); border-radius:var(--radius-md); border:1px solid var(--panel-border);">
             <span style="font-weight:bold;">${skill}</span>
             <span style="color:var(--text-muted); font-size:0.85rem;">Weight: ${req.weight} | Min: ${req.minimum}%</span>
@@ -598,8 +648,21 @@ document.getElementById('create-internship-form')?.addEventListener('submit', as
         alert("Please add at least one skill requirement.");
         return;
     }
-    
-    const payload = { recruiterId: currentUser.id, companyName, title, description, duration, location, stipend, requiredSkills: currentRequirements };
+
+    const caTitle = document.getElementById('inline-ca-title').value;
+    const caDesc = document.getElementById('inline-ca-desc').value;
+
+    const payload = { 
+        recruiterId: currentUser.id, 
+        companyName, title, description, duration, location, stipend, 
+        requiredSkills: currentRequirements,
+        assessment: inlineCompanyQuestions.length > 0 ? {
+            title: caTitle || `${title} Assessment`,
+            description: caDesc,
+            questions: inlineCompanyQuestions
+        } : null,
+        materials: inlineMaterials
+    };
     
     if (id) {
         await apiCall(`/api/internships/${id}`, 'PUT', payload);
@@ -610,12 +673,120 @@ document.getElementById('create-internship-form')?.addEventListener('submit', as
     }
     
     e.target.reset();
+    currentRequirements = {};
+    inlineCompanyQuestions = [];
+    inlineMaterials = [];
+    renderActiveRequirements();
+    renderInlineCompanyAssessmentQuestions();
+    renderInlineMaterialsList();
     document.getElementById('int-id').value = '';
     document.getElementById('create-edit-int-title').innerText = 'Post New Internship';
     loadSkillOptionsForCreate();
     showSection('manage-internships-section');
     loadRecruiterInternships();
 });
+
+// --- INLINE COMPANY ASSESSMENT ---
+function addInlineCompanyAssessmentQuestion() {
+    inlineCompanyQuestions.push({
+        id: 'q_' + Math.random().toString(36).substr(2, 9),
+        text: '',
+        options: ['', '', '', ''],
+        correct: 0,
+        marks: 1
+    });
+    renderInlineCompanyAssessmentQuestions();
+}
+
+function renderInlineCompanyAssessmentQuestions() {
+    const container = document.getElementById('inline-ca-questions');
+    if (!container) return;
+    
+    container.innerHTML = inlineCompanyQuestions.map((q, i) => `
+        <div style="background:rgba(0,0,0,0.2); padding:1rem; border-radius:8px; margin-bottom:1rem; position:relative;">
+            <button type="button" style="position:absolute; top:0.5rem; right:0.5rem; background:none; border:none; color:var(--danger); cursor:pointer;" onclick="removeInlineCompanyAssessmentQuestion(${i})">X</button>
+            <div style="margin-bottom:0.5rem; display:flex; gap:var(--space-md);">
+                <div style="flex:3;">
+                    <label>Question ${i+1}</label>
+                    <input type="text" class="form-input" style="width:100%;" value="${q.text}" onchange="updateInlineCAQuestion(${i}, 'text', this.value)">
+                </div>
+                <div style="flex:1;">
+                    <label>Marks</label>
+                    <input type="number" class="form-input" style="width:100%;" min="1" value="${q.marks || 1}" onchange="updateInlineCAQuestion(${i}, 'marks', this.value)">
+                </div>
+            </div>
+            ${q.options.map((opt, optIndex) => `
+                <div style="display:flex; gap:0.5rem; align-items:center; margin-bottom:0.5rem;">
+                    <input type="radio" name="inline_ca_correct_${i}" ${q.correct === optIndex ? 'checked' : ''} onchange="updateInlineCAQuestion(${i}, 'correct', ${optIndex})">
+                    <input type="text" class="form-input" style="flex:1;" placeholder="Option ${optIndex+1}" value="${opt}" onchange="updateInlineCAQuestion(${i}, 'option', this.value, ${optIndex})">
+                </div>
+            `).join('')}
+        </div>
+    `).join('');
+}
+
+function removeInlineCompanyAssessmentQuestion(index) {
+    inlineCompanyQuestions.splice(index, 1);
+    renderInlineCompanyAssessmentQuestions();
+}
+
+function updateInlineCAQuestion(qIndex, field, value, optIndex = 0) {
+    if (field === 'text') inlineCompanyQuestions[qIndex].text = value;
+    else if (field === 'correct') inlineCompanyQuestions[qIndex].correct = value;
+    else if (field === 'option') inlineCompanyQuestions[qIndex].options[optIndex] = value;
+    else if (field === 'marks') inlineCompanyQuestions[qIndex].marks = parseInt(value) || 1;
+}
+
+// --- INLINE MATERIALS ---
+function addInlineMaterial() {
+    const title = document.getElementById('inline-material-title').value;
+    const description = document.getElementById('inline-material-desc').value;
+    const url = document.getElementById('inline-material-url').value;
+    
+    if (!title || !url) {
+        alert("Title and URL are required.");
+        return;
+    }
+    
+    inlineMaterials.push({
+        id: 'mat_' + Math.random().toString(36).substr(2, 9),
+        title,
+        description,
+        url
+    });
+    
+    document.getElementById('inline-material-title').value = '';
+    document.getElementById('inline-material-desc').value = '';
+    document.getElementById('inline-material-url').value = '';
+    
+    renderInlineMaterialsList();
+}
+
+function removeInlineMaterial(index) {
+    inlineMaterials.splice(index, 1);
+    renderInlineMaterialsList();
+}
+
+function renderInlineMaterialsList() {
+    const container = document.getElementById('inline-materials-list');
+    if (!container) return;
+    
+    if (inlineMaterials.length === 0) {
+        container.innerHTML = '';
+        return;
+    }
+    
+    container.innerHTML = inlineMaterials.map((mat, i) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.05); padding:var(--space-md); border-radius:var(--radius-sm); margin-bottom:var(--space-sm);">
+            <div>
+                <h5 style="margin:0; margin-bottom:var(--space-xs);">${mat.title}</h5>
+                <p class="text-muted" style="margin:0; font-size:0.8rem; margin-bottom:var(--space-xs);">${mat.description}</p>
+                <a href="${mat.url}" target="_blank" style="font-size:0.8rem; color:var(--primary); text-decoration:none;">${mat.url}</a>
+            </div>
+            <button type="button" class="btn-danger" style="padding:0.4rem 0.8rem; font-size:0.8rem;" onclick="removeInlineMaterial(${i})">Delete</button>
+        </div>
+    `).join('');
+}
 
 async function editInternship(id) {
     const internships = await apiCall(`/api/internships/mine/${currentUser.id}`);
@@ -675,6 +846,7 @@ async function loadRecruiterInternships() {
                     
                     <div style="display:flex; flex-wrap:wrap; gap:var(--space-md);">
                         <button class="btn-primary" style="padding:0.6rem 1.2rem;" onclick="openCompanyAssessmentBuilder('${int.id}')">Manage Assessment</button>
+                        <button class="btn-secondary" style="padding:0.6rem 1.2rem;" onclick="openMaterialsBuilder('${int.id}')">Manage Materials</button>
                         <button class="btn-secondary" style="padding:0.6rem 1.2rem;" onclick="editInternship('${int.id}')">Edit Internship</button>
                         <button class="btn-danger" style="padding:0.6rem 1.2rem;" onclick="deleteInternship('${int.id}')">Delete Internship</button>
                     </div>
@@ -694,6 +866,7 @@ async function loadRecruiterInternships() {
                 <table class="data-table" style="margin:0; width: 100%;">
                     <thead>
                         <tr>
+                            <th style="padding: var(--space-md);">Rank</th>
                             <th style="padding: var(--space-md);">Name</th>
                             <th style="padding: var(--space-md);">Skill Match</th>
                             <th style="padding: var(--space-md);">Company Test</th>
@@ -704,7 +877,7 @@ async function loadRecruiterInternships() {
                     </thead>
                     <tbody>
             `;
-            apps.forEach(app => {
+            apps.forEach((app, idx) => {
                 let finalDisplay = app.finalScore !== undefined ? `${app.finalScore}%` : `${app.matchPercent}%`;
                 let testDisplay = app.companyAssessmentScore !== undefined ? `${app.companyAssessmentScore}%` : '-';
                 let statusColor = 'badge-neutral';
@@ -715,6 +888,7 @@ async function loadRecruiterInternships() {
                 
                 appsHtml += `
                     <tr>
+                        <td style="font-weight:bold; color:var(--text-muted); padding: var(--space-sm) var(--space-md);">#${idx + 1}</td>
                         <td style="font-weight:600; padding: var(--space-sm) var(--space-md);">${app.name}</td>
                         <td style="padding: var(--space-sm) var(--space-md);"><span class="badge badge-neutral">${app.matchPercent}%</span></td>
                         <td style="padding: var(--space-sm) var(--space-md);">${testDisplay !== '-' ? `<span class="badge badge-warning">${testDisplay}</span>` : `<span class="text-muted">-</span>`}</td>
@@ -768,7 +942,8 @@ function addCompanyAssessmentQuestion() {
         id: 'q_' + Math.random().toString(36).substr(2, 9),
         text: '',
         options: ['', '', '', ''],
-        correct: 0
+        correct: 0,
+        marks: 1
     });
     renderCompanyAssessmentQuestions();
 }
@@ -778,9 +953,15 @@ function renderCompanyAssessmentQuestions() {
     container.innerHTML = currentCompanyQuestions.map((q, i) => `
         <div style="background:rgba(0,0,0,0.2); padding:1rem; border-radius:8px; margin-bottom:1rem; position:relative;">
             <button type="button" style="position:absolute; top:0.5rem; right:0.5rem; background:none; border:none; color:var(--danger); cursor:pointer;" onclick="removeCompanyAssessmentQuestion(${i})">X</button>
-            <div style="margin-bottom:0.5rem;">
-                <label>Question ${i+1}</label>
-                <input type="text" class="form-input" style="width:100%;" value="${q.text}" onchange="updateCAQuestion(${i}, 'text', this.value)">
+            <div style="margin-bottom:0.5rem; display:flex; gap:var(--space-md);">
+                <div style="flex:3;">
+                    <label>Question ${i+1}</label>
+                    <input type="text" class="form-input" style="width:100%;" value="${q.text}" onchange="updateCAQuestion(${i}, 'text', this.value)">
+                </div>
+                <div style="flex:1;">
+                    <label>Marks</label>
+                    <input type="number" class="form-input" style="width:100%;" min="1" value="${q.marks || 1}" onchange="updateCAQuestion(${i}, 'marks', this.value)">
+                </div>
             </div>
             ${q.options.map((opt, optIndex) => `
                 <div style="display:flex; gap:0.5rem; align-items:center; margin-bottom:0.5rem;">
@@ -801,6 +982,7 @@ function updateCAQuestion(qIndex, field, value, optIndex = 0) {
     if (field === 'text') currentCompanyQuestions[qIndex].text = value;
     else if (field === 'correct') currentCompanyQuestions[qIndex].correct = value;
     else if (field === 'option') currentCompanyQuestions[qIndex].options[optIndex] = value;
+    else if (field === 'marks') currentCompanyQuestions[qIndex].marks = parseInt(value) || 1;
 }
 
 async function saveCompanyAssessment() {
@@ -823,6 +1005,70 @@ async function saveCompanyAssessment() {
     await apiCall(`/api/internships/${internshipId}/assessment`, 'POST', { title, description, questions: currentCompanyQuestions });
     alert('Company Assessment Published!');
     closeModals();
+}
+
+// === MATERIALS BUILDER ===
+async function openMaterialsBuilder(internshipId) {
+    document.getElementById('material-internship-id').value = internshipId;
+    document.getElementById('material-title').value = '';
+    document.getElementById('material-desc').value = '';
+    document.getElementById('material-url').value = '';
+    
+    await renderMaterialsList(internshipId);
+    
+    document.getElementById('materials-builder-ui').style.display = 'block';
+    document.getElementById('modal-overlay').style.display = 'block';
+}
+
+async function renderMaterialsList(internshipId) {
+    const list = document.getElementById('existing-materials-list');
+    list.innerHTML = '<p class="text-muted">Loading...</p>';
+    
+    const internship = await apiCall(`/api/internships/${internshipId}`);
+    list.innerHTML = '';
+    
+    if (!internship.materials || internship.materials.length === 0) {
+        list.innerHTML = '<p class="text-muted" style="font-size:0.9rem;">No materials added yet.</p>';
+        return;
+    }
+    
+    internship.materials.forEach(mat => {
+        list.innerHTML += `
+            <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.05); padding:var(--space-md); border-radius:var(--radius-sm);">
+                <div>
+                    <h5 style="margin:0; margin-bottom:var(--space-xs);">${mat.title}</h5>
+                    <p class="text-muted" style="margin:0; font-size:0.8rem; margin-bottom:var(--space-xs);">${mat.description}</p>
+                    <a href="${mat.url}" target="_blank" style="font-size:0.8rem; color:var(--primary); text-decoration:none;">View Link ↗</a>
+                </div>
+                <button type="button" class="btn-danger" style="padding:0.4rem 0.8rem; font-size:0.8rem;" onclick="removeMaterial('${internshipId}', '${mat.id}')">Delete</button>
+            </div>
+        `;
+    });
+}
+
+async function addMaterial() {
+    const internshipId = document.getElementById('material-internship-id').value;
+    const title = document.getElementById('material-title').value;
+    const description = document.getElementById('material-desc').value;
+    const url = document.getElementById('material-url').value;
+    
+    if (!title || !url) {
+        alert("Title and URL are required.");
+        return;
+    }
+    
+    await apiCall(`/api/internships/${internshipId}/materials`, 'POST', { title, description, url });
+    document.getElementById('material-title').value = '';
+    document.getElementById('material-desc').value = '';
+    document.getElementById('material-url').value = '';
+    
+    await renderMaterialsList(internshipId);
+}
+
+async function removeMaterial(internshipId, matId) {
+    if (!confirm("Remove this material?")) return;
+    await apiCall(`/api/internships/${internshipId}/materials/${matId}`, 'DELETE');
+    await renderMaterialsList(internshipId);
 }
 
 async function updateApplicationStatus(appId, newStatus) {

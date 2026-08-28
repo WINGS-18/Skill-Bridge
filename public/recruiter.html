@@ -106,7 +106,58 @@
                                 <!-- Populated by JS -->
                             </div>
                         </div>
-                        <button type="submit" class="btn-primary" style="margin-top: var(--space-md);">Publish Internship</button>
+
+                        <!-- NEW: INLINE COMPANY ASSESSMENT BUILDER -->
+                        <div style="margin-bottom: var(--space-lg); padding: var(--space-lg); background: rgba(0,0,0,0.1); border-radius: var(--radius-md); border: 1px solid var(--panel-border);">
+                            <h3 style="margin-bottom: var(--space-md); font-size: 1.2rem;">Company Assessment</h3>
+                            <p class="text-muted" style="margin-bottom: var(--space-lg); font-size: 0.9rem;">Add questions to assess applicants before they apply.</p>
+                            
+                            <div class="input-group">
+                                <label>Assessment Title</label>
+                                <input type="text" id="inline-ca-title" class="form-input" placeholder="e.g. Frontend React Evaluation">
+                            </div>
+                            <div class="input-group">
+                                <label>Instructions</label>
+                                <textarea id="inline-ca-desc" class="form-input" rows="2" placeholder="e.g. Please complete this quiz before applying."></textarea>
+                            </div>
+                            
+                            <div id="inline-ca-questions" style="margin-top: var(--space-xl);">
+                                <!-- Questions Populated by JS -->
+                            </div>
+                            
+                            <div style="margin-top: var(--space-md);">
+                                <button type="button" class="btn-secondary" onclick="addInlineCompanyAssessmentQuestion()">+ Add Question</button>
+                            </div>
+                        </div>
+
+                        <!-- NEW: INLINE MATERIALS BUILDER -->
+                        <div style="margin-bottom: var(--space-lg); padding: var(--space-lg); background: rgba(0,0,0,0.1); border-radius: var(--radius-md); border: 1px solid var(--panel-border);">
+                            <h3 style="margin-bottom: var(--space-md); font-size: 1.2rem;">Preparation Materials</h3>
+                            <p class="text-muted" style="margin-bottom: var(--space-lg); font-size: 0.9rem;">Add study materials for applicants to review before the assessment.</p>
+                            
+                            <div id="inline-materials-list" style="margin-bottom: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-sm);">
+                                <!-- Populated by JS -->
+                            </div>
+
+                            <div style="background: rgba(0,0,0,0.05); padding: var(--space-md); border-radius: var(--radius-md); border: 1px solid var(--panel-border);">
+                                <h4 style="margin-bottom: var(--space-sm); font-size: 0.9rem;">Add New Material</h4>
+                                <div class="input-group">
+                                    <label>Title</label>
+                                    <input type="text" id="inline-material-title" class="form-input" placeholder="e.g. React Fundamentals">
+                                </div>
+                                <div class="input-group">
+                                    <label>Description</label>
+                                    <input type="text" id="inline-material-desc" class="form-input" placeholder="e.g. Learn components and state">
+                                </div>
+                                <div class="input-group">
+                                    <label>URL</label>
+                                    <input type="url" id="inline-material-url" class="form-input" placeholder="https://example.com/course">
+                                </div>
+                                <button type="button" class="btn-secondary" onclick="addInlineMaterial()">Add Material</button>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary" style="margin-top: var(--space-md);">PUBLISH INTERNSHIP</button>
                     </form>
                 </div>
             </div>
@@ -159,6 +210,67 @@
     
     <!-- Modals -->
     <div id="modal-overlay" style="display: none;" onclick="closeModals()"></div>
+
+    <!-- Company Assessment Builder Modal -->
+    <div id="company-assessment-ui" class="modal" style="display: none; max-width: 800px;">
+        <h3 style="margin-bottom: var(--space-md);">Company Assessment</h3>
+        <p class="text-muted" style="margin-bottom: var(--space-lg); font-size: 0.9rem;">Create a custom quiz for this internship.</p>
+        
+        <input type="hidden" id="builder-internship-id">
+        <div class="input-group">
+            <label>Assessment Title</label>
+            <input type="text" id="builder-ca-title" class="form-input" placeholder="e.g. Frontend React Evaluation">
+        </div>
+        <div class="input-group">
+            <label>Instructions</label>
+            <textarea id="builder-ca-desc" class="form-input" rows="2" placeholder="e.g. Please complete this quiz before applying."></textarea>
+        </div>
+        
+        <div id="builder-ca-questions" style="margin-top: var(--space-xl);">
+            <!-- Questions Populated by JS -->
+        </div>
+        
+        <div style="margin-top: var(--space-md);">
+            <button type="button" class="btn-secondary" onclick="addCompanyAssessmentQuestion()">+ Add Question</button>
+        </div>
+        
+        <div style="display:flex; gap:var(--space-md); margin-top: var(--space-xl);">
+            <button type="button" class="btn-secondary" style="flex:1;" onclick="closeModals()">Cancel</button>
+            <button type="button" class="btn-primary" style="flex:2;" onclick="saveCompanyAssessment()">Publish Assessment</button>
+        </div>
+    </div>
+
+    <!-- Materials Builder Modal -->
+    <div id="materials-builder-ui" class="modal" style="display: none; max-width: 600px;">
+        <h3 style="margin-bottom: var(--space-md);">Preparation Materials</h3>
+        <p class="text-muted" style="margin-bottom: var(--space-lg); font-size: 0.9rem;">Add study materials for applicants.</p>
+        
+        <input type="hidden" id="material-internship-id">
+        <div id="existing-materials-list" style="margin-bottom: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-sm);">
+            <!-- Populated by JS -->
+        </div>
+
+        <div style="background: rgba(0,0,0,0.05); padding: var(--space-md); border-radius: var(--radius-md); border: 1px solid var(--panel-border);">
+            <h4 style="margin-bottom: var(--space-sm); font-size: 0.9rem;">Add New Material</h4>
+            <div class="input-group">
+                <label>Title</label>
+                <input type="text" id="material-title" class="form-input" placeholder="e.g. React Fundamentals">
+            </div>
+            <div class="input-group">
+                <label>Description</label>
+                <input type="text" id="material-desc" class="form-input" placeholder="e.g. Learn components and state">
+            </div>
+            <div class="input-group">
+                <label>URL</label>
+                <input type="url" id="material-url" class="form-input" placeholder="https://example.com/course">
+            </div>
+            <button type="button" class="btn-primary" onclick="addMaterial()">Add Material</button>
+        </div>
+        
+        <div style="margin-top: var(--space-xl);">
+            <button type="button" class="btn-secondary btn-full" onclick="closeModals()">Close</button>
+        </div>
+    </div>
 
     <script src="app.js"></script>
     <script>

@@ -152,6 +152,12 @@ app.get('/api/students/:id', (req, res) => {
   res.json(student);
 });
 
+app.get('/api/internships/:id', (req, res) => {
+  const internship = store.data.internships.find(i => i.id === req.params.id);
+  if (!internship) return res.status(404).json({ error: 'Not found' });
+  res.json(internship);
+});
+
 app.get('/api/internships/for-student/:id', (req, res) => {
   const studentId = req.params.id;
   const student = store.data.students.find(s => s.id === studentId);
@@ -160,9 +166,20 @@ app.get('/api/internships/for-student/:id', (req, res) => {
   const internshipsWithMatch = store.data.internships.map(internship => {
     const match = computeMatch(student.skills, internship.requiredSkills);
     const recruiter = store.data.recruiters.find(r => r.id === internship.recruiterId);
+    
+    let assessmentDetails = null;
+    const ca = store.data.companyAssessments && store.data.companyAssessments.find(a => a.internshipId === internship.id);
+    if (ca) {
+        let totalMarks = 0;
+        ca.questions.forEach(q => totalMarks += (q.marks ? parseInt(q.marks) : 1));
+        assessmentDetails = { numQuestions: ca.questions.length, totalMarks };
+    }
+
     return {
       ...internship,
       companyName: internship.companyName || (recruiter ? recruiter.name : 'Unknown'),
+      hasCompanyAssessment: !!ca,
+      assessmentDetails,
       ...match
     };
   });
@@ -172,7 +189,7 @@ app.get('/api/internships/for-student/:id', (req, res) => {
 });
 
 app.post('/api/applications', (req, res) => {
-  const { studentId, internshipId } = req.body;
+  const { studentId, internshipId, companyAnswers } = req.body;
   if (!studentId || !internshipId) return res.status(400).json({ error: 'Missing ids' });
   
   const student = store.data.students.find(s => s.id === studentId);
@@ -199,14 +216,31 @@ app.post('/api/applications', (req, res) => {
     return res.json(existing);
   }
 
-  const hasCompanyAssessment = store.data.companyAssessments && store.data.companyAssessments.some(a => a.internshipId === internshipId);
+  let score = undefined;
+  const assessment = store.data.companyAssessments && store.data.companyAssessments.find(a => a.internshipId === internshipId);
+  if (assessment) {
+    if (!companyAnswers) {
+      return res.status(400).json({ error: 'Company assessment required for this internship', needsAssessment: true });
+    }
+    let earned = 0;
+    let total = 0;
+    assessment.questions.forEach(q => {
+      let marks = q.marks ? parseInt(q.marks) : 1;
+      total += marks;
+      if (companyAnswers[q.id] === q.correct) {
+        earned += marks;
+      }
+    });
+    score = total > 0 ? Math.round((earned / total) * 100) : 0;
+  }
 
   const application = {
     id: store.generateId('a'),
     studentId,
     internshipId,
-    status: hasCompanyAssessment ? 'assessment pending' : 'applied',
-    matchPercent: match.matchPercent
+    status: 'applied',
+    matchPercent: match.matchPercent,
+    companyAssessmentScore: score
   };
   store.data.applications.push(application);
   store.save();
@@ -261,9 +295,40 @@ app.get('/api/internships/:internshipId/assessment', (req, res) => {
     internshipId: assessment.internshipId,
     title: assessment.title,
     description: assessment.description,
-    questions: assessment.questions.map(q => ({ id: q.id, text: q.text, options: q.options }))
+    questions: assessment.questions.map(q => ({ id: q.id, text: q.text, options: q.options, marks: q.marks }))
   };
   res.json(safeAssessment);
+});
+
+app.post('/api/internships/:id/materials', (req, res) => {
+  const internship = store.data.internships.find(i => i.id === req.params.id);
+  if (!internship) return res.status(404).json({ error: 'Not found' });
+  
+  if (!internship.materials) internship.materials = [];
+  
+  const { title, description, url } = req.body;
+  if (!title || !url) return res.status(400).json({ error: 'Title and URL required' });
+  
+  const material = {
+    id: store.generateId('mat'),
+    title,
+    description,
+    url
+  };
+  internship.materials.push(material);
+  store.save();
+  res.json(material);
+});
+
+app.delete('/api/internships/:id/materials/:matId', (req, res) => {
+  const internship = store.data.internships.find(i => i.id === req.params.id);
+  if (!internship) return res.status(404).json({ error: 'Not found' });
+  
+  if (internship.materials) {
+    internship.materials = internship.materials.filter(m => m.id !== req.params.matId);
+    store.save();
+  }
+  res.json({ success: true });
 });
 
 app.post('/api/applications/:applicationId/assessment/submit', (req, res) => {
@@ -292,7 +357,7 @@ app.post('/api/applications/:applicationId/assessment/submit', (req, res) => {
 
 // === Recruiter Side ===
 app.post('/api/internships', (req, res) => {
-  const { recruiterId, companyName, title, description, duration, location, stipend, requiredSkills } = req.body;
+  const { recruiterId, companyName, title, description, duration, location, stipend, requiredSkills, assessment, materials } = req.body;
   const internship = {
     id: store.generateId('i'),
     recruiterId,
@@ -302,9 +367,22 @@ app.post('/api/internships', (req, res) => {
     duration: duration || '',
     location: location || '',
     stipend: stipend || '',
-    requiredSkills: requiredSkills || {}
+    requiredSkills: requiredSkills || {},
+    materials: materials || []
   };
   store.data.internships.push(internship);
+
+  if (assessment) {
+      if (!store.data.companyAssessments) store.data.companyAssessments = [];
+      store.data.companyAssessments.push({
+          id: store.generateId('ca'),
+          internshipId: internship.id,
+          title: assessment.title,
+          description: assessment.description,
+          questions: assessment.questions
+      });
+  }
+
   store.save();
   res.json(internship);
 });
@@ -316,7 +394,7 @@ app.get('/api/internships/mine/:recruiterId', (req, res) => {
 });
 
 app.put('/api/internships/:id', (req, res) => {
-  const { companyName, title, description, duration, location, stipend, requiredSkills } = req.body;
+  const { companyName, title, description, duration, location, stipend, requiredSkills, assessment, materials } = req.body;
   const internship = store.data.internships.find(i => i.id === req.params.id);
   if (!internship) return res.status(404).json({ error: 'Not found' });
   
@@ -327,6 +405,22 @@ app.put('/api/internships/:id', (req, res) => {
   if (location !== undefined) internship.location = location;
   if (stipend !== undefined) internship.stipend = stipend;
   if (requiredSkills) internship.requiredSkills = requiredSkills;
+  if (materials) internship.materials = materials;
+  
+  if (assessment !== undefined) {
+      if (!store.data.companyAssessments) store.data.companyAssessments = [];
+      store.data.companyAssessments = store.data.companyAssessments.filter(a => a.internshipId !== req.params.id);
+      
+      if (assessment) {
+          store.data.companyAssessments.push({
+              id: store.generateId('ca'),
+              internshipId: internship.id,
+              title: assessment.title,
+              description: assessment.description,
+              questions: assessment.questions
+          });
+      }
+  }
   
   store.save();
   res.json(internship);

@@ -69,7 +69,7 @@
       "name": "Login",
       "skills": {
         "C++": 100,
-        "Python": 40
+        "Python": 80
       },
       "dreamRole": "AI/ML Engineer"
     },
@@ -207,6 +207,22 @@
           "minimum": 50
         }
       }
+    },
+    {
+      "id": "i_i6ianurmo",
+      "recruiterId": "r_ctwszqfax",
+      "companyName": "df",
+      "title": "ceo",
+      "description": "sdfg",
+      "duration": "3",
+      "location": "ndwnnf,,",
+      "stipend": "12345",
+      "requiredSkills": {
+        "C++": {
+          "weight": 5,
+          "minimum": 32
+        }
+      }
     }
   ],
   "applications": [
@@ -230,6 +246,43 @@
       "internshipId": "i_l6i46glpv",
       "status": "applied",
       "matchPercent": 100
+    },
+    {
+      "id": "a_qn3y9f19m",
+      "studentId": "s_1f42pjtfg",
+      "internshipId": "i_i6ianurmo",
+      "status": "applied",
+      "matchPercent": 100
+    },
+    {
+      "id": "a_0h3m334br",
+      "studentId": "s_1f42pjtfg",
+      "internshipId": "i_bwlrnz5ne",
+      "status": "applied",
+      "matchPercent": 100,
+      "companyAssessmentScore": 100
+    }
+  ],
+  "companyAssessments": [
+    {
+      "id": "ca_pyl387fl2",
+      "internshipId": "i_bwlrnz5ne",
+      "title": "dsfds",
+      "description": "dsfsd",
+      "questions": [
+        {
+          "id": "q_t0xfphsjb",
+          "text": "sds",
+          "options": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "correct": 0,
+          "marks": 1
+        }
+      ]
     }
   ]
 }
