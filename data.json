@@ -1,0 +1,234 @@
+{
+  "skills": [
+    "Python",
+    "JavaScript",
+    "React",
+    "SQL",
+    "C++",
+    "Git",
+    "HTML/CSS",
+    "Java"
+  ],
+  "students": [
+    {
+      "id": "s1",
+      "name": "Asha",
+      "skills": {
+        "JavaScript": 85,
+        "React": 75,
+        "HTML/CSS": 90,
+        "Git": 80
+      }
+    },
+    {
+      "id": "s2",
+      "name": "Bob",
+      "skills": {
+        "Python": 90,
+        "SQL": 85,
+        "Git": 70
+      }
+    },
+    {
+      "id": "s3",
+      "name": "Charlie",
+      "skills": {
+        "JavaScript": 60,
+        "Python": 65,
+        "SQL": 60,
+        "React": 50
+      }
+    },
+    {
+      "id": "s4",
+      "name": "Diana",
+      "skills": {
+        "C++": 95,
+        "Python": 80,
+        "Git": 90
+      }
+    },
+    {
+      "id": "s5",
+      "name": "Eve",
+      "skills": {
+        "HTML/CSS": 40,
+        "JavaScript": 30
+      }
+    },
+    {
+      "id": "s_xkh2v5d9r",
+      "name": "Imam",
+      "skills": {
+        "JavaScript": 40,
+        "Python": 60
+      }
+    },
+    {
+      "id": "s_1f42pjtfg",
+      "name": "Login",
+      "skills": {
+        "C++": 100,
+        "Python": 40
+      }
+    },
+    {
+      "id": "s_3yfh8fwti",
+      "name": "Impact Inovators",
+      "skills": {
+        "C++": 100
+      }
+    }
+  ],
+  "recruiters": [
+    {
+      "id": "r1",
+      "name": "TechCorp"
+    },
+    {
+      "id": "r2",
+      "name": "StartupInc"
+    },
+    {
+      "id": "r_p73z6day2",
+      "name": "dfgd"
+    },
+    {
+      "id": "r_ctwszqfax",
+      "name": "Impact Inovators"
+    }
+  ],
+  "internships": [
+    {
+      "id": "i1",
+      "recruiterId": "r1",
+      "title": "Frontend Developer Intern",
+      "description": "Build UI components for our main product.",
+      "requiredSkills": {
+        "JavaScript": {
+          "weight": 5,
+          "minimum": 70
+        },
+        "React": {
+          "weight": 4,
+          "minimum": 60
+        },
+        "HTML/CSS": {
+          "weight": 3,
+          "minimum": 60
+        },
+        "Git": {
+          "weight": 2,
+          "minimum": 40
+        }
+      }
+    },
+    {
+      "id": "i2",
+      "recruiterId": "r1",
+      "title": "Backend Developer Intern",
+      "description": "Scale our data pipelines and APIs.",
+      "requiredSkills": {
+        "Python": {
+          "weight": 5,
+          "minimum": 80
+        },
+        "SQL": {
+          "weight": 4,
+          "minimum": 70
+        },
+        "Git": {
+          "weight": 3,
+          "minimum": 50
+        }
+      }
+    },
+    {
+      "id": "i3",
+      "recruiterId": "r2",
+      "title": "Junior SWE",
+      "description": "Work on high-performance native modules.",
+      "requiredSkills": {
+        "C++": {
+          "weight": 5,
+          "minimum": 75
+        },
+        "Python": {
+          "weight": 3,
+          "minimum": 50
+        },
+        "Git": {
+          "weight": 2,
+          "minimum": 40
+        }
+      }
+    },
+    {
+      "id": "i_pszwta1vf",
+      "recruiterId": "r_p73z6day2",
+      "title": "swe",
+      "description": "sdfds",
+      "requiredSkills": {
+        "Python": {
+          "weight": 3,
+          "minimum": 0
+        },
+        "JavaScript": {
+          "weight": 3,
+          "minimum": 2
+        }
+      }
+    },
+    {
+      "id": "i_l6i46glpv",
+      "recruiterId": "r_ctwszqfax",
+      "title": "swe",
+      "description": "sdfgh",
+      "requiredSkills": {
+        "C++": {
+          "weight": 5,
+          "minimum": 0
+        }
+      }
+    },
+    {
+      "id": "i_bwlrnz5ne",
+      "recruiterId": "r_ctwszqfax",
+      "companyName": "dhssdh",
+      "title": "swe",
+      "description": "dvjbdscn",
+      "duration": "3",
+      "location": "ndwnnf",
+      "stipend": "122200",
+      "requiredSkills": {
+        "C++": {
+          "weight": 5,
+          "minimum": 50
+        }
+      }
+    }
+  ],
+  "applications": [
+    {
+      "id": "a_72b4ruolt",
+      "studentId": "s_xkh2v5d9r",
+      "internshipId": "i_pszwta1vf",
+      "status": "applied",
+      "matchPercent": 50
+    },
+    {
+      "id": "a_d1t891ctg",
+      "studentId": "s_1f42pjtfg",
+      "internshipId": "i_l6i46glpv",
+      "status": "assessment pending",
+      "matchPercent": 100
+    },
+    {
+      "id": "a_985p4rgat",
+      "studentId": "s_3yfh8fwti",
+      "internshipId": "i_l6i46glpv",
+      "status": "applied",
+      "matchPercent": 100
+    }
+  ]
+}

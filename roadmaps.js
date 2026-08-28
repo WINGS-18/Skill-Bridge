@@ -1,0 +1,32 @@
+const roadmaps = {
+  "JavaScript": [ "Variables and data types", "Functions", "Arrays and objects", "DOM manipulation", "Events", "ES6+", "Async JavaScript", "Promises", "Fetch/API usage", "Build a small project" ],
+  "Python": [ "Syntax and data types", "Conditions and loops", "Functions", "Lists/dictionaries", "OOP basics", "File handling", "Exceptions", "Modules", "APIs", "Build a small project" ],
+  "C++": [ "Syntax", "Functions", "Arrays/vectors", "Pointers/references", "OOP", "STL", "Algorithms", "File handling", "Build a project" ],
+  "Java": [ "Syntax", "OOP", "Classes and objects", "Inheritance", "Interfaces", "Collections", "Exception handling", "File handling", "Build a project" ],
+  "HTML/CSS": [ "Semantic HTML", "Forms", "CSS selectors", "Box model", "Flexbox", "Grid", "Responsive design", "Accessibility basics", "Build a responsive webpage" ],
+  "SQL": [ "Tables", "SELECT", "WHERE", "ORDER BY", "GROUP BY", "JOINs", "Aggregation", "Subqueries", "Basic database design", "Practice with a small database" ],
+  "React": [ "JSX", "Components", "Props", "State", "Events", "Conditional rendering", "Lists", "Forms", "Hooks", "API integration", "Build a React project" ],
+  "Git": [ "Git basics", "Repository", "add / commit", "Branches", "Merge", "GitHub", "Push / pull", "Pull requests", "Collaboration workflow" ],
+  "Flutter": [ "Dart basics", "Widgets", "Stateless/Stateful widgets", "Layouts", "Navigation", "Forms", "State management basics", "API integration", "Build a small Flutter application" ],
+  "C": [ "Syntax", "Data types", "Functions", "Pointers", "Memory management", "Structs", "File I/O" ],
+  "C#": [ "Syntax", "OOP", "LINQ", "Async/Await", "Collections", "Entity Framework", "Build a project" ],
+  "TypeScript": [ "Basic types", "Interfaces", "Classes", "Generics", "Enums", "Advanced types", "Decorators" ],
+  "Kotlin": [ "Syntax", "Null safety", "Functions", "Classes", "Coroutines", "Android basics" ],
+  "Dart": [ "Variables", "Functions", "OOP", "Async", "Collections" ],
+  "PHP": [ "Syntax", "Superglobals", "Forms", "Sessions", "MySQL interaction", "OOP" ],
+  "Go": [ "Syntax", "Packages", "Structs", "Interfaces", "Goroutines", "Channels", "Web servers" ],
+  "Rust": [ "Syntax", "Ownership", "Borrowing", "Lifetimes", "Structs", "Enums", "Error handling" ],
+  "Angular": [ "Components", "Templates", "Directives", "Services", "Dependency Injection", "Routing", "RxJS" ],
+  "Vue": [ "Reactivity", "Directives", "Components", "Computed properties", "Watchers", "Vue Router", "Vuex/Pinia" ],
+  "Node.js": [ "Event loop", "Modules", "File system", "HTTP module", "Streams", "npm" ],
+  "Express.js": [ "Routing", "Middleware", "Requests/Responses", "Error handling", "Database integration" ],
+  "MySQL": [ "Relational concepts", "Queries", "Joins", "Indexes", "Transactions" ],
+  "PostgreSQL": [ "Advanced SQL", "JSONB", "Indexing", "Performance tuning", "Window functions" ],
+  "MongoDB": [ "Documents", "Collections", "CRUD operations", "Aggregation framework", "Indexes" ],
+  "Android": [ "Activities", "Fragments", "Intents", "Layouts", "RecyclerView", "Permissions", "Room" ],
+  "React Native": [ "Core components", "Styling", "Navigation", "Native modules", "Animations" ],
+  "GitHub": [ "Repositories", "Issues", "Actions", "Pages", "Projects" ],
+  "Docker": [ "Images", "Containers", "Dockerfile", "Docker Compose", "Volumes", "Networking" ]
+};
+
+module.exports = roadmaps;

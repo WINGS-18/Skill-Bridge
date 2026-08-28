@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recruiter Portal - SkillBridge</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+    
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <h1 class="brand-title" style="text-align: left; font-size: 1.5rem; margin-bottom: var(--space-xl);">SkillBridge</h1>
+            <nav class="nav-links">
+                <a class="nav-link active" onclick="showSection('manage-internships-section', event)">
+                    My Internships
+                </a>
+                <a class="nav-link" onclick="showSection('create-internship-section', event)">
+                    Post Internship
+                </a>
+            </nav>
+            <div class="user-profile-widget">
+                <span id="user-greeting" class="font-bold">Hello, Recruiter</span>
+                <button class="btn-secondary btn-full" onclick="logout()">Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Manage Internships Section -->
+            <div id="manage-internships-section" class="section active">
+                <header style="margin-bottom: var(--space-xl);">
+                    <h2>Manage Internships</h2>
+                    <p>View your active postings and review applicants.</p>
+                </header>
+                <div style="display:flex; flex-direction:column; gap:var(--space-xxl);" id="recruiter-internships-grid">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Post / Edit Internship Section -->
+            <div id="create-internship-section" class="section">
+                <header style="margin-bottom: var(--space-xl);">
+                    <h2 id="create-edit-int-title">Post New Internship</h2>
+                    <p>Create a new opportunity or edit an existing one.</p>
+                </header>
+                <div class="glass-panel" style="max-width: 800px;">
+                    <form id="create-internship-form">
+                        <input type="hidden" id="int-id" value="">
+                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:var(--space-md);">
+                            <div class="input-group">
+                                <label>Company Name</label>
+                                <input type="text" id="int-company" class="form-input" placeholder="e.g. ABC Technologies" required>
+                            </div>
+                            <div class="input-group">
+                                <label>Internship Title</label>
+                                <input type="text" id="int-title" class="form-input" placeholder="e.g. Software Engineer Intern" required>
+                            </div>
+                        </div>
+
+                        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:var(--space-md);">
+                            <div class="input-group">
+                                <label>Duration</label>
+                                <input type="text" id="int-duration" class="form-input" placeholder="e.g. 3 Months" required>
+                            </div>
+                            <div class="input-group">
+                                <label>Location</label>
+                                <input type="text" id="int-location" class="form-input" placeholder="e.g. Bangalore / Remote" required>
+                            </div>
+                            <div class="input-group">
+                                <label>Stipend</label>
+                                <input type="text" id="int-stipend" class="form-input" placeholder="e.g. ₹15,000 / month" required>
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label>Description</label>
+                            <textarea id="int-desc" class="form-input" rows="4" placeholder="Describe the role and responsibilities..."></textarea>
+                        </div>
+                        
+                        <div style="margin-bottom: var(--space-lg); padding: var(--space-lg); background: rgba(0,0,0,0.1); border-radius: var(--radius-md); border: 1px solid var(--panel-border);">
+                            <label style="margin-bottom: var(--space-md);">Required Skills</label>
+                            <div style="display:flex; gap:var(--space-sm); align-items: flex-end; margin-bottom: var(--space-md);">
+                                <div style="flex:2;">
+                                    <label style="font-size:0.8rem; color:var(--text-muted);">Select Skill</label>
+                                    <select id="builder-skill" class="form-input"></select>
+                                </div>
+                                <div style="flex:1;">
+                                    <label style="font-size:0.8rem; color:var(--text-muted);">Weight (1-5)</label>
+                                    <input type="number" id="builder-weight" class="form-input" min="1" max="5" value="1">
+                                </div>
+                                <div style="flex:1;">
+                                    <label style="font-size:0.8rem; color:var(--text-muted);">Min %</label>
+                                    <input type="number" id="builder-min" class="form-input" min="0" max="100" value="0">
+                                </div>
+                                <button type="button" class="btn-secondary" style="padding: 0.75rem 1rem;" onclick="addSkillRequirement()">Add</button>
+                            </div>
+                            
+                            <div id="active-requirements" class="tag-list">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary" style="margin-top: var(--space-md);">Publish Internship</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- View Applicants Section -->
+            <div id="applicants-section" class="section">
+                <header style="margin-bottom: var(--space-xl); display: flex; align-items: center; gap: var(--space-md);">
+                    <button class="btn-secondary" onclick="showSection('manage-internships-section')">← Back</button>
+                    <div>
+                        <h2 id="applicants-title" style="margin-bottom: 0;">Applicants</h2>
+                    </div>
+                </header>
+                
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Student Name</th>
+                                <th>Match %</th>
+                                <th>Test %</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="applicants-table">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Applicant Profile Section -->
+            <div id="profile-section" class="section">
+                <header style="margin-bottom: var(--space-xl); display: flex; align-items: center; gap: var(--space-md);">
+                    <button class="btn-secondary" onclick="showSection('applicants-section')">← Back to Applicants</button>
+                </header>
+                
+                <div class="glass-panel" style="max-width: 600px;">
+                    <h2 id="profile-name" style="margin-bottom: var(--space-lg); font-size: 2rem;">Student Name</h2>
+                    
+                    <h3 style="margin-bottom: var(--space-md); color: var(--text-muted); font-size: 1rem;">Assessed Skills</h3>
+                    <div id="profile-skills" style="display: flex; flex-direction: column; gap: var(--space-md);">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+    
+    <!-- Modals -->
+    <div id="modal-overlay" style="display: none;" onclick="closeModals()"></div>
+
+    <script src="app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (requireAuth('recruiter')) {
+                loadRecruiterInternships();
+                loadSkillOptionsForCreate();
+            }
+        });
+    </script>
+</body>
+</html>

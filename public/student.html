@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal - SkillBridge</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+    
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <h1 class="brand-title" style="text-align: left; font-size: 1.5rem; margin-bottom: var(--space-xl);">SkillBridge</h1>
+            <nav class="nav-links">
+                <a class="nav-link active" onclick="showSection('dashboard-section', event)">
+                    Dashboard
+                </a>
+                <a class="nav-link" onclick="showSection('applications-section', event)">
+                    My Applications
+                </a>
+            </nav>
+            <div class="user-profile-widget">
+                <span id="user-greeting" class="font-bold">Hello, Student</span>
+                <button class="btn-secondary btn-full" onclick="logout()">Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <div id="dashboard-section" class="section active">
+                <header style="margin-bottom: var(--space-xl);">
+                    <h2>Student Dashboard</h2>
+                    <p>Track your skills and discover internships that match your profile.</p>
+                </header>
+
+                <div style="display: grid; grid-template-columns: 1fr 2.5fr; gap: var(--space-xl);">
+                    
+                    <!-- Left Column: Profile & Roadmap -->
+                    <div style="display: flex; flex-direction: column; gap: var(--space-lg);">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Your Skills</h3>
+                            </div>
+                            <div class="card-body">
+                                <div id="skills-list" style="display: flex; flex-direction: column; gap: var(--space-md);">
+                                    <!-- Populated by JS -->
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <button class="btn-secondary btn-full" onclick="showAddSkillModal()">+ Add Skill</button>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Learning Roadmap</h3>
+                            </div>
+                            <div class="card-body" id="roadmap-container">
+                                <div class="empty-state" style="padding: var(--space-md);">
+                                    <p style="margin: 0; font-size: 0.85rem;">View an internship you aren't eligible for to see a customized learning roadmap here.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Internships -->
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: var(--space-md);">
+                            <h3 style="margin: 0;">Recommended Internships</h3>
+                        </div>
+                        <div id="internships-list" class="grid-cards" style="margin-top: 0;">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Applications Section -->
+            <div id="applications-section" class="section">
+                <header style="margin-bottom: var(--space-xl);">
+                    <h2>My Applications</h2>
+                    <p>Track the status of your internship applications.</p>
+                </header>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Company</th>
+                                <th>Role</th>
+                                <th>Match Score</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="applications-table">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal-overlay" style="display: none;" onclick="closeModals()"></div>
+
+    <!-- Add Skill Modal -->
+    <div id="add-skill-ui" class="modal" style="display: none;">
+        <h3 style="margin-bottom: var(--space-sm);">Select Skills to Assess</h3>
+        <p class="text-muted" style="margin-bottom: var(--space-lg); font-size: 0.9rem;">Choose one or more skills to take a batch assessment.</p>
+        
+        <input type="text" id="skill-search" class="form-input" placeholder="Search skills..." style="margin-bottom: var(--space-md);" onkeyup="filterSkills()">
+        
+        <div id="available-skills-list" class="skill-grid" style="max-height: 40vh; overflow-y: auto; margin-bottom: var(--space-lg); padding-right: var(--space-sm);">
+            <!-- Populated by JS -->
+        </div>
+        
+        <div style="display:flex; gap:var(--space-md);">
+            <button class="btn-secondary" style="flex:1;" onclick="closeModals()">Cancel</button>
+            <button class="btn-primary" style="flex:1;" onclick="startBatchAssessment()">Start Assessment</button>
+        </div>
+    </div>
+
+    <!-- Quiz Modal -->
+    <div id="quiz-ui" class="modal" style="display: none; max-width: 600px;">
+        <h3 id="quiz-title" style="margin-bottom: var(--space-lg);">Assessment</h3>
+        <form id="quiz-form">
+            <div id="quiz-questions"></div>
+            <div style="display: flex; gap: var(--space-md); margin-top: var(--space-xl);">
+                <button type="submit" class="btn-primary" style="flex:2;">Submit Answers</button>
+                <button type="button" class="btn-secondary" style="flex:1;" onclick="cancelQuiz()">Cancel</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (requireAuth('student')) {
+                loadStudentDashboard();
+                loadStudentApplications();
+            }
+        });
+    </script>
+</body>
+</html>
